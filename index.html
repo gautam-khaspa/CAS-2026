@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CAS Part-II working copy</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--maroon:#800000;--teal:#006666;--line:#333;--soft:#ddd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#212529;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 32px}
+h1{font-size:26px;color:var(--maroon);margin:0 0 14px}h2{font-size:18px;margin:26px 0 12px;line-height:1.4}
+ul{margin:4px 0 12px;padding-left:36px}p{margin:0 0 6px}
+.top{background:var(--maroon);color:#fff;padding:10px 16px;text-align:center;font-weight:600}
+table{border-collapse:collapse;width:100%}.scroll{overflow-x:auto}
+td,th{border:1px solid var(--line);padding:7px;vertical-align:top;text-align:left}
+th{background:var(--teal);color:#fff;text-align:center;font-size:13px;line-height:1.35}
+.plain{margin-bottom:16px}.plain td{border-color:var(--soft);padding:10px}.plain td:last-child{width:34%}
+.wide{min-width:900px}#actT td:first-child{background:#f3f8fc}
+#actT th:nth-child(1){width:31%}#actT th:nth-child(3){width:15%}#actT th:nth-child(6),#pubT th:nth-child(8){width:14%}#actT th:last-child,#pubT th:last-child{width:92px}#pubT th:first-child{width:19%}
+#asarT th:first-child{width:50%}.pre{white-space:pre-line}.date{position:relative;display:flex;gap:6px}.date>button{background:#fff;border-color:#767676;color:#212529;flex:none;width:42px;padding:0;display:grid;place-items:center}.cal{position:absolute;z-index:20;top:calc(100% + 4px);right:0;width:290px;background:#fff;border:1px solid #333;border-radius:4px;box-shadow:0 6px 20px #0004;padding:10px}.ch,.cf{display:flex;gap:6px}.ch button{width:38px;flex:none;padding:0;font-size:22px;line-height:1}.cal button{background:#fff;border-color:transparent;color:#212529}.cal .cf button{border-color:#767676;flex:1}.cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin:8px 0}.cg b{font-size:13px}.cg button{padding:0;font-weight:400;min-height:36px}.cg button:hover{background:#e6f0f0}.cg .now{border-color:var(--teal)}.cg .on{background:var(--teal);color:#fff;font-weight:600}.bad{border:2px solid #b02a37!important}.er{display:block;color:#b02a37;font-size:13px;line-height:1.3;margin-top:4px}#errs:not(:empty){border:1px solid #b02a37;background:#fdf1f2;color:#8f1d29;padding:10px 14px;margin-bottom:12px;border-radius:4px}
+input:not([type=checkbox]),select{width:100%;min-height:38px;font:15px inherit;font-family:inherit;color:#212529;background:#fff;border:1px solid #767676;border-radius:3px;padding:5px 7px}
+input::placeholder{color:#5f666c}
+button{font:600 14px system-ui,Arial,sans-serif;min-height:38px;border-radius:4px;border:1px solid;cursor:pointer;padding:5px 12px}
+.green{background:#1e7e34;border-color:#1e7e34;color:#fff;width:100%}
+.rm{background:#fff;border-color:#b02a37;color:#b02a37;width:100%;margin-top:6px;padding:5px 2px}
+.ed{background:#fff;border-color:var(--teal);color:var(--teal);width:100%}#pubMsg.err{color:#b02a37;font-weight:600}.none{border:1px solid #000;padding:9px;font-size:14px}#done{padding-left:5%}#doneT td,#doneT th{border:1px solid #000;padding:9px}#doneT th{background:#452557;font-size:14px;vertical-align:middle}#doneT tbody tr:nth-child(odd){background:#f2f4f4}#doneT tbody tr:nth-child(even){background:#fff}#doneT td:first-child{text-align:center}#doneT td{overflow-wrap:anywhere}#doneT th:first-child{width:50px}#doneT th:nth-child(2){width:20%}#doneT th:last-child{width:92px}
+.blue{background:#0d6efd;background:#0b5ed7;border-color:#0b5ed7;color:#fff;width:100%;min-height:46px;font-size:16px}
+.note{color:#495057;margin-top:8px}.red{color:#c00;font-size:18px;font-weight:700;margin:22px 0 10px}
+:focus-visible{outline:3px solid #0d6efd;outline-offset:1px}:disabled{opacity:.6}
+#bar{position:sticky;bottom:0;background:#f1f3f5;border-top:1px solid #adb5bd;padding:9px 16px;text-align:center}#bar .err{color:#b02a37;font-weight:600}
+@media(min-width:641px){.stick{overflow:visible}#actT{min-width:0}#actT thead th{position:sticky;top:0;z-index:5;box-shadow:inset 0 0 0 .5px var(--line),0 1px 0 var(--line)}#actT input,#actT button{scroll-margin:190px 0 70px}}
+@media(min-width:641px) and (max-width:940px){#actT{table-layout:fixed}#actT th,#actT td{padding:5px;overflow-wrap:anywhere}#actT th{font-size:12.5px;line-height:1.25}#actT .green{padding:5px 0;font-size:13px}#actT th:nth-child(1){width:21%!important}#actT th:nth-child(2){width:12%!important}#actT th:nth-child(3){width:22%!important}#actT th:nth-child(4){width:10%!important}#actT th:nth-child(5){width:13%!important}#actT th:nth-child(6){width:13%!important}#actT th:nth-child(7){width:9%!important}}
+@media(max-width:640px){#done{padding-left:0}.plain td,.plain td:last-child{display:block;width:100%!important}.plain td+td{border-top:0}#doneT td:first-child{text-align:left}.wide{min-width:0}#pubT,#actT,#doneT{display:block}#pubT thead,#actT thead,#doneT thead{display:none}#pubT tbody,#actT tbody,#doneT tbody{display:block}#pubT tr,#actT tr,#doneT tr{display:block;border:1px solid var(--line);margin-bottom:12px}#pubT td,#actT td,#doneT td{display:block;border:0;padding:6px 10px}#pubT td::before,#doneT td:not(:last-child)::before,#actT td:not(:first-child):not(:last-child)::before{content:attr(data-l);display:block;font-size:13px;color:#495057}#pubT td:last-child::before{content:none}#actT td:first-child{font-weight:600}#asarT{min-width:640px}input:not([type=checkbox]),select{font-size:16px;min-height:44px}button{min-height:44px}}
+[hidden]{display:none!important}
+#who{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}#who a{color:var(--teal);font-weight:600}
+#view h2{display:flex;justify-content:space-between;align-items:center;gap:12px}#view h2 button,.acts button{background:#fff;border-color:var(--teal);color:var(--teal);flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.acts .go{background:var(--teal);color:#fff}.okb{background:#e8f4ec;border:1px solid #1e7e34;border-radius:4px;padding:10px 14px}.okb.part{background:#fff6e0;border-color:#9a6700}
+#view td{overflow-wrap:anywhere}#view .v td:first-child{width:60%}.un{font-size:13px;color:#495057}#view .g th:not(:first-child){width:12.5%}#view .g td:not(:first-child){overflow-wrap:normal}#view .d td:first-child{min-width:44px}#view .d th{background:#452557;border-color:#000;vertical-align:middle}#view .d td{border-color:#000}#view .d tbody tr:nth-child(odd){background:#f2f4f4}
+@media print{#bar,.acts,#view h2 button{display:none!important}main{max-width:none;padding:0}.top,#view th,#view tr,.okb{-webkit-print-color-adjust:exact;print-color-adjust:exact}.scroll{overflow:visible}.wide{min-width:0}#view table{font-size:11px}tr{break-inside:avoid}h2{break-after:avoid}@page{size:A4 landscape;margin:12mm}}
+</style></head><body>
+<div class="top">CAS Part-II working copy. Not the official CAS website.</div>
+<div id="who" hidden></div>
+<main><div id="view" hidden></div><div id="form"><fieldset id="all" disabled style="border:0;margin:0;padding:0">
+<h1>Part-II: CAS Details</h1>
+<table class="plain"><tr><td><b>Name:*</b></td><td id="f0"></td></tr><tr><td><b>CAS Number:*</b></td><td id="f00"></td></tr></table>
+<h2>Select Form Type:</h2>
+<table class="plain"><tr><td style="width:110px">Form Type:</td><td style="width:auto;color:#0000c8;font-weight:700">College Teachers - UGC regulations 2018 - Academic Level 13A to Academic Level 14</td></tr></table>
+<table class="plain"><tr><td>Date of Completion of 3 Years of Service in Academic Level 13A:*</td><td id="f1"></td></tr></table>
+<table class="plain"><tr><td><b>A Ph.D. degree in subject relevant/allied/relevant discipline:*</b></td><td id="f2"></td></tr><tr><td>If Yes Date of Completion:*</td><td id="f3"></td></tr></table>
+<h2>1. A minimum of 10 research publications in peer-reviewed or UGC-listed journals out of which three research papers shall be published during the assessment period:*</h2>
+<p>The Research score for research papers would be augmented as follows:</p><ul>
+<li>Peer-Reviewed or UGC-listed Journals (Impact factor to be determined as per Thomson Reuters list)</li><li>Paper in refereed journals without impact factor - 5 Points</li><li>Paper with impact factor less than 1 - 10 Points</li><li>Paper with impact factor between 1 and 2 - 15 Points</li><li>Paper with impact factor between 2 and 5 - 20 Points</li><li>Paper with impact factor between 5 and 10 - 25 Points</li><li>Paper with impact factor &gt;10 - 30 Points</li><li>Two authors: 70% of total value of publication for each author.</li><li>More than two authors: 70% of total value of publication for the First/Principal/Corresponding author and 30% of total value of publication for each of the joint authors.</li></ul>
+<p>Joint Projects: Principal Investigator and Co-investigator would get 50% each</p><p><b>Note:</b></p><ul><li>Paper presented if part of edited book or proceeding then it can be claimed only once.</li><li>For joint supervision of research students, the formula shall be 70% of the total score for Supervisor and Co-supervisor. Supervisor and Co-supervisor, both shall get 7 marks each.</li><li>*For the purpose of calculating research score of the teacher, the combined research score from the categories of 5(b). Policy Document and 6. Invited lectures/Resource Person/Paper presentation shall have an upper capping of thirty percent of the total research score of the teacher concerned.</li><li>The research score shall be from the minimum of three categories out of six categories.</li></ul>
+<h2>a) A minimum of 10 Research Publications in Peer-Reviewed of UGC Listed Journals:*</h2>
+<div class="scroll"><table id="pubT" class="wide"></table></div><p class="note" id="pubMsg" role="status"></p>
+<h2>Submitted Data:</h2><div id="done"></div><p class="note" id="nPub"></p>
+<h2>b) A Minimum of 110 Research Score as per Appendix-II Table 2 of Academic/ Research Score Table:</h2>
+<div class="scroll stick"><table id="actT" class="wide"></table></div><p class="note" id="sum"></p>
+<h2>Annual Performance Assessment Report(ASAR) Requirement as per Appendix-II Table I of UGC 2018 Regulations::*</h2>
+<div class="scroll"><table id="asarT"></table></div><table style="margin-top:20px"><tr><td style="width:30%"><b>ASAR Score Sheets:*</b></td><td>Upload in actual website</td><td style="width:100px"><button type="button" class="green" data-save="asar">SAVE</button></td></tr></table>
+
+<p style="margin-top:22px"><label><input type="checkbox" id="decl" data-k="decl" style="width:18px;height:18px;vertical-align:-3px"> <b>I here by declare that all the above details are correct.</b></label></p>
+</fieldset>
+<p class="red">Note: This sends your details to the person who gave you this link, not to the CAS website.</p>
+<div id="errs" role="alert"></div>
+<button class="blue" id="save" type="button" disabled>Submit</button></div></main>
+
+<div id="bar"><span id="msg" role="status">Loading your saved entries…</span></div>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ACT=`#1. Research Papers in Peer-Reviewed or UGC listed Journals
+#2. Publications (other than Research papers) (a) Books authored which are published by ;
+International publishers
+National Publishers
+Chapter in Edited Book
+Editor of Book by International Publisher
+Editor of Book by National Publisher
+(b) Translation works in Indian and Foreign Languages by qualified faculties
+Chapter or Research paper
+Book
+#3. Creation of ICT mediated Teaching Learning pedagogy and content and development of new and innovative courses and curricula
+(a) Development of Innovative pedagogy
+(b) Design of new curricula and courses
+(c) MOOCs
+Development of complete MOOCs in 4 quadrants (4 credit course)(In case of MOOCs of lesser credits 05 marks/credit)
+MOOCs (developed in 4 quadrant) per module/lecture
+Content writer/subject matter expert for each module of MOOCs (at least one quadrant)
+Course Coordinator for MOOCs (4 credit course)(In case of MOOCs of lesser credits 02 Marks/credit)
+(d) E-Content
+Development of e-Content in 4 quadrants for a complete course/e-book
+e-Content (developed in 4 quadrants) per module
+Contribution to development of e-content module in complete course/paper/e-book (at least one quadrant)
+Editor of e-content for complete course/ paper /e-book
+#4. (a) Research guidance
+Ph.D.
+M.Phil./P.G dissertation
+(b) Research Projects Completed
+More than 10 lakhs
+Less than 10 lakhs
+(c) Research Projects Ongoing :
+More than 10 lakhs
+Less than 10 lakhs
+(d) Consultancy
+#5. (a) Patents
+International
+National
+(b) *Policy Document (Submitted to an International body/organisation like UNO/UNESCO/World Bank/International Monetary Fund etc. or Central Government or State Government)
+International
+National
+State
+(c) Awards/Fellowship
+International
+National
+#6. *Invited lectures / Resource Person/ paper presentation in Seminars/ Conferences/full paper in Conference Proceedings (Paper presented in Seminars/Conferences and also published as full paper in Conference Proceedings will be counted only once)
+International (Abroad)
+International (within country)
+National
+State/University
+#Total Score`.split('\n');
+const YR=[['y1','I-Year'],['y2','II-Year'],['y3','III-Year'],['fin','Final Score']];
+const AS=['1. Teaching: (Number of classes taught/total classes assigned)x100% (Classes taught includes sessions on tutorials, lab and other teaching related activities)',
+`2. Involvement in the University/College students related activities/research activities)
+a. Administrative responsibilities such as Head,Chairperson/ Dean/ Director/ Coordinator, Warden etc.
+b. Examination and evaluation duties assigned by the college/ university or attending the examination paper evaluation.
+c. Student related co-curricular, extension and field based activities such as student clubs, career counselling, study visits, student seminars and other events, cultural, sports, NCC, NSS and community service.
+d. Organizing seminars/conferences/ workshops, other college/university activities.
+e. Evidence of actively involved in guiding Ph.D. students.
+f. Conducting minor or major research project sponsored by national (or)international agencies.
+g. At least one single or joint publication in peer reviewed or UGC list of Journals.`,
+'3. Overall Grading : Good: Good in teaching and satisfactory or good in activity at Sl.No.2.Or Satisfactory: Satisfactory in teaching and good or satisfactory in activity at Sl.No.2'];
+const TOTAL=ACT.length-1;
+let S={pubs:[]},dirty={},ready=false,busy=null,timer=0,basePubs=[],admin=false,auth=null;
+async function api(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(CAS_API,{method:'POST',body:JSON.stringify(b),signal:c.signal});const j=await r.json();if(!j.ok)throw Object.assign(Error(j.error),{known:1});return j}finally{clearTimeout(t)}}
+const inp=(k,l,o={})=>`<input id="${k}" data-k="${k}" aria-label="${esc(l)}" type="${o.t||'text'}" ${o.a||''} value="${esc(S[k])}">`;
+const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),iso=(y,m,d)=>`${String(y).padStart(4,'0')}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const show=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]} ${MON[m[2]-1]} ${m[1]}`:''};
+const parse=t=>{t=t.trim();let m,y,o,d;if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))[y,o,d]=[+m[1],m[2]-1,+m[3]];else if(m=/^(\d{1,2})[\s\/.-]+(\d{1,2}|[a-z]{3,9})[\s\/.,-]+(\d{4})$/i.exec(t)){d=+m[1];y=+m[3];o=/^\d/.test(m[2])?m[2]-1:MON.findIndex(x=>x.toLowerCase()==m[2].slice(0,3).toLowerCase())}else return '';
+const x=new Date(y,o,d);return y>=1900&&y<=2100&&x.getMonth()==o&&x.getDate()==d?iso(y,o,d):''};
+const BADD='Enter a date like 25 Dec 2026.';
+const dat=(k,l)=>`<div class="date"><input id="${k}" data-date="${k}" aria-label="${esc(l)}" type="text" autocomplete="off" placeholder="DD Mon YYYY" value="${show(S[k])}"><button type="button" data-cal="${k}" aria-label="Open calendar, ${esc(l)}" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3.5" width="14" height="12.5" rx="1.5"/><path d="M2 7.5h14M6 1.5v4M12 1.5v4"/></svg></button></div>`;
+const DOC='Upload in actual website';
+const grade=(k,l)=>`<select id="${k}" data-k="${k}" aria-label="${esc(l)}">${['','Good','Satisfactory','Unsatisfactory'].map(x=>`<option value="${x}"${(S[k]||'')===x?' selected':''}>${x||'Select'}</option>`).join('')}</select>`;
+const sv=k=>`<button type="button" class="green" data-save="${k}">SAVE</button>`;
+const row=(c,h)=>'<tr>'+c.map((x,i)=>`<td data-l="${esc(h[i])}">${x}</td>`).join('')+'</tr>';
+const PH=['Title of the Publication with Page No. and Year of Publication:*','Name of the Journal / Publisher:*','ISSN/ISBN No.:*','Impact Factor:*','Author Details:*','URL (Ex: https://abc.com):*','Score:*','Support Document*','Save'];
+const AH=['Academic / Research Activity','Faculty of Sciences*','Faculty of Languages / Humanities / Arts / Social Sciences / Library / Education / Physical Education / Commerce / Management & other related disciplines*','Score (Self)*','Link (Ex. https://example.com)','Support Document*','Save'];
+const RH=['Content',...YR.map(y=>y[1])];
+const head=(id,h)=>$(id).innerHTML='<thead><tr>'+h.map(x=>`<th scope="col">${esc(x)}</th>`).join('')+'</tr></thead><tbody></tbody>';
+head('pubT',PH);head('actT',AH);head('asarT',RH);
+const F=['title','journal','issn','impact','author','url','score'];
+const has=p=>F.slice(0,7).some(x=>String(S[p+'_'+x]??'').trim()),recs=()=>S.pubs.filter(has);
+function pubs(){const n=' publication',e=S.editing;
+$('pubT').tBodies[0].innerHTML=row([inp('new_title','Title,'+n),inp('new_journal','Journal,'+n),inp('new_issn','ISSN/ISBN,'+n),inp('new_impact','Impact factor,'+n),inp('new_author','Author details,'+n),inp('new_url','URL,'+n,{a:'inputmode="url"'}),inp('new_score','Score,'+n),DOC,`<button type="button" class="green" id="put">${e?'UPDATE':'SAVE'}</button><button type="button" class="rm" id="clr">${e?'Cancel':'Clear'}</button>`],PH);
+const r=recs(),H=['S.No.',...PH.slice(0,8).map(x=>x.replace(/:?\*$/,'')),'Action'];
+$('done').innerHTML=r.length?'<div class="scroll"><table id="doneT" class="wide"><thead><tr>'+H.map(x=>`<th scope="col">${esc(x)}</th>`).join('')+'</tr></thead><tbody>'+r.map((p,i)=>row([i+1,...F.map(x=>esc(S[p+'_'+x])||'-'),DOC,`<button type="button" class="ed" data-ed="${p}" aria-label="Edit publication ${i+1}">Edit</button><button type="button" class="rm" data-rm="${p}" aria-label="Delete publication ${i+1}">Delete</button>`],H)).join('')+'</tbody></table></div>':'<div class="none">No Records Found!!!</div>'}
+const pm=(t,e)=>{$('pubMsg').textContent=t;$('pubMsg').className='note'+(e?' err':'')};
+const setK=(k,v)=>{S[k]=v;touch(k)};
+const wipe=()=>{F.forEach(x=>setK('new_'+x,''));setK('editing','')};
+function render(){
+$('f0').innerHTML=inp('appname','Name',{a:'maxlength="100" autocomplete="name"'});$('f00').innerHTML=inp('casno','CAS Number',{a:'placeholder="CAS26122120570356" maxlength="30" autocomplete="off"'});
+$('f1').innerHTML=dat('d13a','Date of Completion of 3 Years of Service in Academic Level 13A');
+$('f2').innerHTML=`<select id="phd" data-k="phd" aria-label="A Ph.D. degree in subject relevant/allied/relevant discipline">${[['','---Select---'],['Yes','Yes'],['No','No']].map(([v,t])=>`<option value="${v}"${String(S.phd||'').trim().toLowerCase()==v.toLowerCase()?' selected':''}>${t}</option>`).join('')}</select>`;
+$('f3').innerHTML=dat('phddate','If Yes Date of Completion');
+pubs();
+$('actT').tBodies[0].innerHTML=ACT.map((n,i)=>{n=n.replace(/^#/,'');const k='a'+i;return row([esc(n),inp(k+'_sci','Faculty of Sciences, '+n),inp(k+'_lang','Faculty of Languages and others, '+n),inp(k+'_score','Score, '+n),inp(k+'_link','Link, '+n,{a:'inputmode="url"'}),DOC,sv(k)],AH)}).join('');
+$('asarT').tBodies[0].innerHTML=AS.map((n,i)=>row([`<div class="pre">${esc(n)}</div>`,...YR.map(([y,l])=>grade('r'+i+'_'+y,l+', item '+(i+1)))],RH)).join('');
+$('decl').checked=S.decl==='yes';counts()}
+function counts(){const f=x=>+(+x).toFixed(2);let s=0,c=0,q=0;for(let i=0;i<TOTAL;i++){const w=String(S['a'+i+'_score']??'').trim(),ok=/^(\d+\.?\d*|\.\d+)$/.test(w),v=ok?+w:0;if(w&&!ok)q++;s+=v;if(i>=36&&i<=39||i>=43)c+=v}
+$('nPub').textContent=recs().length+' of 10 publications entered';
+
+$('sum').textContent=`Sum of the scores entered below: ${f(s)}. Of this, 5(b) and 6 together: ${f(c)}. The form caps those two at 30% of the total research score. That cap is not applied here.${q?` ${q} score${q>1?'s':''} with text other than a number ${q>1?'are':'is'} not counted.`:''}`}
+const say=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':''};
+const now=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const META=['submitted','partial','editing'];
+let pre=false;
+function touch(k){if(pre){pre=false;dirty.appname=S.appname}dirty[k]=S[k];if(S.submitted&&!META.includes(k)){S.submitted='';dirty.submitted=''}say('Not saved yet');clearTimeout(timer);timer=setTimeout(save,4000)}
+async function save(){clearTimeout(timer);if(!ready)return;if(busy){await busy;if(Object.keys(dirty).length)return save();return}
+if(!Object.keys(dirty).length){say('Everything is saved');return}
+const d=dirty;dirty={};say('Saving…');
+busy=(async()=>{try{const r=await api({action:'save',...auth,patch:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,k=='pubs'?v:String(v??'')])),basePubs});
+if(d.pubs&&!dirty.pubs){const x=String(r.pubs)!=String(S.pubs);S.pubs=[...r.pubs];basePubs=[...r.pubs];if(x&&!has('new')){pubs();counts()}}
+if(!Object.keys(dirty).length)say('Saved at '+now())}catch(e){dirty={...d,...dirty};say('Not saved. '+(e.known?e.message:'Check your internet connection.')+' Your entries are still on this page.',1)}})();await busy;busy=null}
+const stop=t=>{$('form').hidden=true;$('view').hidden=true;say(t,1)};
+async function load(){const h=location.hash;const m=/^#(k|admin)=([a-z0-9]+)$/.exec(h);
+if(typeof CAS_API=='undefined'||!CAS_API)return stop('Setup is not finished: add the web app URL to config.js.');
+if(!m)return stop('Open the personal link that was sent to you.');
+admin=m[1]=='admin';if(admin){let key='';try{key=sessionStorage.getItem('casKey')||''}catch{}if(!key){location.replace('admin.html');return}auth={key,id:m[2]}}else auth={link:m[2]};
+$('save').disabled=true;say('Loading your saved entries…');
+try{const r=await api({action:'load',...auth});S={...r.data,pubs:[...(r.data.pubs||[])]};basePubs=[...S.pubs];if(S.appname===undefined&&!S.submitted){S.appname=r.name;pre=true}
+const w=$('who'),a=document.createElement('span');a.textContent='Application of: '+r.name+(r.empId?' ('+r.empId+')':'');w.replaceChildren(a);if(admin){const l=document.createElement('a');l.href='admin.html';l.textContent='Back to dashboard';w.append(l)}w.hidden=false;
+ready=true;render();$('all').disabled=false;$('save').disabled=false;$('save').textContent='Submit and preview';if(S.submitted)view();
+say(S.updated||Object.keys(r.data).length?'Saved entries are loaded':'Ready to fill. Entries save as you type.')}
+catch(e){if(e.known)return stop(e.message);say('Saved entries could not be loaded. Check your internet connection.',1);$('save').textContent='Try again';$('save').disabled=false}}
+addEventListener('beforeunload',e=>{if(Object.keys(dirty).length||busy)e.preventDefault()});addEventListener('hashchange',()=>location.reload());
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;S[k]=e.target.type=='checkbox'?(e.target.checked?'yes':''):e.target.value;touch(k);if(String(S[k]).trim())clean(k);counts()});
+$('save').onclick=()=>ready?all():load();
+const REQ='This field is mandatory.',empty=k=>!String(S[k]??'').trim();
+const clean=k=>{const x=$(k);if(!x)return;x.classList.remove('bad');x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');$(k+'_er')?.remove()};
+const mark=(k,m=REQ)=>{clean(k);const x=$(k),p=document.createElement('span');x.classList.add('bad');x.setAttribute('aria-invalid','true');x.setAttribute('aria-describedby',k+'_er');p.id=k+'_er';p.className='er';p.textContent=m;(x.closest('label,.date')||x).after(p)};
+const need=ks=>{const b=ks.filter(empty);ks.forEach(clean);b.forEach(k=>mark(k,$(k).dataset.date&&$(k).value.trim()?BADD:REQ));return b};
+const PUB=F.map(x=>'new_'+x),ACTK=k=>['_sci','_lang','_score'].map(x=>k+x),ASARK=AS.flatMap((_,i)=>YR.map(([y])=>'r'+i+'_'+y));
+const go=k=>{const x=$(k);x.scrollIntoView({block:'center'});x.focus({preventScroll:true})};
+const tell=n=>say(`Draft saved, but ${n} mandatory field${n>1?'s are':' is'} empty.`,1);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-save]');if(!b||!ready)return;const k=b.dataset.save,m=need(k=='asar'?ASARK:ACTK(k));if(m.length)go(m[0]);await save();if(m.length&&!Object.keys(dirty).length)tell(m.length)});
+const tx=(v,e='-')=>String(v??'').trim()?esc(v):e;
+const tb=(H,R,c='d')=>`<div class="scroll"><table class="${c} wide"><thead><tr>${H.map(x=>`<th scope="col">${esc(x.replace(/:?\*$/,''))}</th>`).join('')}</tr></thead><tbody>${R.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')}</tbody></table></div>`;
+const UP={};{let t='',b='';const cut=x=>x.length>75?x.slice(0,x.lastIndexOf(' ',75))+'…':x;ACT.forEach((n,i)=>{if(n[0]=='#'){t=n.slice(1);b='';return}const h=/^\([a-d]\)/.test(n);UP['a'+i]=cut(h?t:b||t);if(h)b=n})}
+function view(){const r=recs(),A=ACT.map((n,i)=>[n.replace(/^#/,''),'a'+i]).filter(([,k])=>[...ACTK(k),k+'_link'].some(x=>!empty(x))),ed=k=>`<button type="button" data-edit="${k}">Edit</button>`,none='<div class="none">No Records Found!!!</div>',t=new Date(S.submitted),z=n=>String(n).padStart(2,'0');
+const when=`${z(t.getDate())} ${MON[t.getMonth()]} ${t.getFullYear()}, ${t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;
+const act='<div class="acts"><button type="button" class="go" data-edit="appname">Edit details</button><button type="button" data-print>Print or save as PDF</button></div>';
+$('view').innerHTML=`<h1>Part-II: CAS Details - Preview</h1><div class="okb${S.partial?' part':''}" role="status">${S.partial?'Submitted with some mandatory details missing':'Submitted'} on ${esc(when)}. This is a working copy, not a submission to the CAS website.</div>${act}
+<h2>Applicant details ${ed('appname')}</h2><table class="plain v"><tr><td>Name:</td><td>${tx(S.appname)}</td></tr><tr><td>CAS Number:</td><td>${tx(S.casno)}</td></tr></table>
+<h2>Service and Ph.D. details ${ed('d13a')}</h2><table class="plain v"><tr><td>Form Type:</td><td>College Teachers - UGC regulations 2018 - Academic Level 13A to Academic Level 14</td></tr><tr><td>Date of Completion of 3 Years of Service in Academic Level 13A:</td><td>${tx(show(S.d13a))}</td></tr><tr><td>A Ph.D. degree in subject relevant/allied/relevant discipline:</td><td>${tx(S.phd)}</td></tr><tr><td>If Yes Date of Completion:</td><td>${tx(show(S.phddate))}</td></tr></table>
+<h2>a) A minimum of 10 Research Publications in Peer-Reviewed of UGC Listed Journals ${ed('new_title')}</h2>${r.length?tb(['S.No.',...PH.slice(0,8)],r.map((p,i)=>[i+1,...F.map(x=>tx(S[p+'_'+x])),DOC])):none}
+<h2>b) A Minimum of 110 Research Score as per Appendix-II Table 2 of Academic/ Research Score Table ${ed('a0_sci')}</h2>${A.length?tb(AH.slice(0,6),A.map(([n,k])=>[esc(n)+(UP[k]?`<div class="un">Under: ${esc(UP[k])}</div>`:''),...ACTK(k).map(x=>tx(S[x])),tx(S[k+'_link']),DOC])):none}<p class="note">${A.length<ACT.length?'Rows left blank are not shown here. ':''}${esc($('sum').textContent.replace('entered below','entered'))}</p>
+<h2>Annual Performance Assessment Report(ASAR) Requirement as per Appendix-II Table I of UGC 2018 Regulations ${ed('r0_y1')}</h2>${tb(RH,AS.map((n,i)=>[`<div class="pre">${esc(n)}</div>`,...YR.map(([y])=>tx(S['r'+i+'_'+y]))]),'d g')}
+<table class="plain v" style="margin-top:16px"><tr><td>ASAR Score Sheets:</td><td>${DOC}</td></tr><tr><td>I here by declare that all the above details are correct.</td><td>${S.decl=='yes'?'Yes':'Not confirmed'}</td></tr></table>${act}`;
+$('form').hidden=true;$('view').hidden=false}
+async function submit(partial){const b=$('save');b.disabled=true;b.textContent='Submitting…';setK('submitted',new Date().toISOString());setK('partial',partial?'yes':'');await save();b.disabled=false;b.textContent='Submit and preview';
+if(Object.keys(dirty).length){S.submitted='';dirty.submitted='';return}$('errs').textContent='';view();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b){$('view').hidden=true;$('form').hidden=false;go(b.dataset.edit)}else if(e.target.closest('[data-print]'))print();else if(e.target.closest('[data-any]'))submit(true)});
+const casOk=()=>/^CAS\d+$/.test(S.casno||''),BADC='Enter the CAS number like CAS26122120570356.';
+async function all(){const L=[],add=(t,ks)=>{if(ks.length)L.push([t+(ks.length>1?` (${ks.length} fields)`:''),ks[0],ks.length])};
+add('Name and CAS number',need(['appname','casno']));if(!empty('casno')&&!casOk()){mark('casno',BADC);add('CAS number is not in the right format',['casno'])}
+add('Service and Ph.D. details',need(['d13a','phd',...(/^y/i.test(S.phd||'')?['phddate']:[])]));if(!/^y/i.test(S.phd||''))clean('phddate');const pend=has('new');
+const r=recs().length;PUB.forEach(clean);if(pend)add('Publication in the entry row is not saved to Submitted Data',['new_title']);
+if(r<10)add(`Publications: ${r} of the minimum 10 entered`,['new_title']);
+const rows=ACT.map((_,i)=>'a'+i).filter(k=>[...ACTK(k),k+'_link'].some(x=>!empty(x)));ACT.forEach((_,i)=>ACTK('a'+i).forEach(clean));
+if(rows.length)add('Research score rows you started',rows.flatMap(k=>need(ACTK(k))));else add('Research score table: no row entered',['a0_sci']);
+add('ASAR grades',need(ASARK));add('Declaration',need(['decl']));
+const E=$('errs');E.textContent='';if(L.length){const h=document.createElement('b'),u=document.createElement('ul');h.textContent='Mandatory details are missing. Your entries are still saved.';L.forEach(([t,k])=>{const l=document.createElement('li'),a=document.createElement('a');a.href='#';a.textContent=t;a.style.color='inherit';a.onclick=e=>{e.preventDefault();go(k)};l.append(a);u.append(l)});const a=document.createElement('button');a.type='button';a.dataset.any='1';a.textContent='Submit anyway';E.append(h,u,a);E.scrollIntoView({block:'center'})}else return submit(false);
+await save();if(L.length&&!Object.keys(dirty).length)say('Draft saved. Some mandatory details are missing; see the list above the button.',1)}
+$('pubT').onclick=e=>{const b=e.target;
+if(b.id=='clr'){wipe();pubs();pm('');save()}
+if(b.id=='put'){const m=need(PUB);if(m.length){pm(`Fill the ${m.length} mandatory field${m.length>1?'s':''} marked in red.`,1);go(m[0]);return}
+const ed=S.editing&&S.pubs.includes(S.editing)?S.editing:'',p=ed||'p'+Date.now().toString(36);
+F.forEach(x=>setK(p+'_'+x,S['new_'+x]??''));if(!ed)setK('pubs',[...S.pubs,p]);wipe();pubs();counts();pm(ed?'Publication updated in Submitted Data.':'Publication added to Submitted Data below.');$('new_title').focus();save()}};
+$('done').onclick=e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-rm]');
+if(a){if(has('new')&&!S.editing){pm('Save or clear the entry row before editing another publication.',1);$('new_title').focus();return}
+const p=a.dataset.ed;F.forEach(x=>setK('new_'+x,S[p+'_'+x]??''));setK('editing',p);pubs();pm('Editing publication '+(recs().indexOf(p)+1)+'. Press UPDATE when done.');$('new_title').focus()}
+if(b){const p=b.dataset.rm;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';return}
+if(S.editing==p)wipe();setK('pubs',S.pubs.filter(x=>x!==p));pubs();counts();pm('Publication deleted.');save()}};
+let cal=null,cur=null;
+const shut=f=>{if(!cal)return;const k=cal.dataset.k;cal.remove();cal=null;const b=document.querySelector(`[data-cal="${k}"]`);b?.setAttribute('aria-expanded','false');if(f)b?.focus()};
+const pick=(k,v)=>{$(k).value=show(v);setK(k,v);clean(k)};
+function paint(focus){const k=cal.dataset.k,y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),t=new Date(),td=iso(t.getFullYear(),t.getMonth(),t.getDate());let g='';
+for(let i=0;i<new Date(y,m,1).getDay();i++)g+='<i></i>';
+for(let d=1;d<=n;d++){const v=iso(y,m,d);g+=`<button type="button" data-d="${v}" tabindex="${d==cur.getDate()?0:-1}" aria-label="${show(v)}" class="${v==S[k]?'on':''}${v==td?' now':''}"${v==S[k]?' aria-pressed="true"':''}>${d}</button>`}
+cal.innerHTML=`<div class="ch"><button type="button" data-m="-1" aria-label="Previous month">&lsaquo;</button><select id="cM" aria-label="Month">${MON.map((x,i)=>`<option value="${i}"${i==m?' selected':''}>${x}</option>`).join('')}</select><select id="cY" aria-label="Year">${Array.from({length:81},(_,i)=>1960+i).map(x=>`<option${x==y?' selected':''}>${x}</option>`).join('')}</select><button type="button" data-m="1" aria-label="Next month">&rsaquo;</button></div><div class="cg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<b>${x}</b>`).join('')}${g}</div><div class="cf"><button type="button" data-d="${td}">Today</button><button type="button" data-d="">Clear</button></div>`;
+if(focus)cal.querySelector(focus)?.focus()}
+const move=(y,m,d)=>{y=y+Math.floor(m/12);m=(m%12+12)%12;if(y<1960||y>2040)return;cur=new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate()))};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cal]');
+if(c){const k=c.dataset.cal,same=cal?.dataset.k==k;shut();if(same)return;const m=/^(\d+)-(\d+)-(\d+)$/.exec(S[k]||'');cur=m&&m[1]>=1960&&m[1]<=2040?new Date(m[1],m[2]-1,m[3]):new Date();
+cal=document.createElement('div');cal.className='cal';cal.dataset.k=k;cal.setAttribute('role','dialog');cal.setAttribute('aria-label','Choose a date');c.parentNode.append(cal);c.setAttribute('aria-expanded','true');paint('[data-d][tabindex="0"]');return}
+if(!cal)return;const p=e.composedPath();if(!p.includes(cal))return shut();
+const d=e.target.closest('[data-d]'),m=e.target.closest('[data-m]');
+if(d){pick(cal.dataset.k,d.dataset.d);shut(1)}else if(m){move(cur.getFullYear(),cur.getMonth()+ +m.dataset.m,cur.getDate());paint(`[data-m="${m.dataset.m}"]`)}});
+document.addEventListener('change',e=>{const x=e.target;if(x.id=='cM'||x.id=='cY'){move(+$('cY').value,+$('cM').value,cur.getDate());paint('#'+x.id)}
+if(x.id=='casno'){const v=x.value.replace(/\s+/g,'').toUpperCase();if(v!=S.casno){x.value=v;setK('casno',v)}if(v&&!casOk())mark('casno',BADC);else clean('casno')}
+const k=x.dataset?.date;if(k){const v=parse(x.value);if(v||!x.value.trim())pick(k,v);else{setK(k,'');mark(k,BADD)}}});
+document.addEventListener('keydown',e=>{if(!cal)return;if(e.key=='Escape'){shut(1);return}const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!n||!e.target.closest('.cg'))return;e.preventDefault();const x=new Date(cur);x.setDate(x.getDate()+n);if(x.getFullYear()<1960||x.getFullYear()>2040)return;cur=x;paint('[data-d][tabindex="0"]')});
+render();load();
+}</script></body></html>
