@@ -4,7 +4,7 @@ A form for each user and a dashboard for the administrator. This is not the offi
 
 | File | Use |
 |---|---|
-| `index.html` | The form. Each user opens it with their own link |
+| `index.html` | The form. Everyone opens the same address and starts with their name and CAS number |
 | `admin.html` | The dashboard |
 | `config.js` | Holds the web app URL |
 | `Code.gs` | Goes into Google Apps Script, where submissions are stored in a private Google Sheet |
@@ -30,13 +30,15 @@ Never put the admin key, user links or submitted details in the repository.
 
 ## 3. Daily use
 
-1. Open `admin.html` on your GitHub Pages address and enter the admin key.
-2. Add each user, press **Copy link** and send it only to that person.
+1. Open `admin.html` on your GitHub Pages address and enter the admin key. With **Remember the key on this device** ticked, it opens directly next time. **Sign out** removes the saved key.
+2. Send everyone the form address, which is the same address without `admin.html`. Applications appear in the dashboard when users start.
 3. Press **View / Edit** to open an application, change it and submit it again.
+4. If someone changes device or loses their application, press **Copy link** and send it only to that person.
 
 ## Good to know
 
-- Anyone who has a user's link can open and change that application.
+- Anyone who has the form address can start an application, up to 100 in total. Delete any you do not recognise.
+- Anyone who has a user's personal link can open and change that application.
 - If the admin key is seen by someone else, run `changeAdminKey` in Apps Script and copy the new key from the log.
 - If you change `Code.gs` later, use **Deploy > Manage deployments > Edit > New version**, so the URL stays the same.
 - Keep the Google Sheet private, and do not edit its Data or Link code columns.

@@ -24,11 +24,11 @@ table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid
 </style></head><body>
 <div class="top">CAS Part-II working copy. Not the official CAS website.</div>
 <main>
-<form id="login" hidden><h1>Dashboard sign-in</h1><p>Enter the admin key from the Apps Script log.</p><div class="row"><label><span>Admin key</span><input id="key" type="password" autocomplete="off" required></label><button class="go">Open dashboard</button></div></form>
+<form id="login" hidden><h1>Dashboard sign-in</h1><p>Enter the admin key from the Apps Script log.</p><div class="row"><label><span>Admin key</span><input id="key" type="password" autocomplete="off" required></label><button class="go">Open dashboard</button></div><p style="margin-top:12px"><label><input id="stay" type="checkbox" checked style="width:18px;min-height:18px;height:18px;vertical-align:-3px"> Remember the key on this device. Use only on your own computer.</label></p></form>
 <div id="dash" hidden>
 <div class="row" style="justify-content:space-between"><h1>CAS Part-II applications</h1><div class="row"><button id="re" type="button">Refresh</button><button id="out" type="button">Sign out</button></div></div>
 <div class="nums" id="nums"></div>
-<h2>Add a user</h2><form id="add" class="row"><label><span>Name*</span><input id="nm" required maxlength="100"></label><label><span>Employee ID</span><input id="eid" maxlength="40"></label><button class="go">Add user</button></form>
+<h2>Add a user (optional)</h2><p class="sub">Users can start on their own from the form page. Add someone here only if you want to send them a ready link.</p><form id="add" class="row"><label><span>Name*</span><input id="nm" required maxlength="100"></label><label><span>Employee ID</span><input id="eid" maxlength="40"></label><button class="go">Add user</button></form>
 <h2>Applications</h2><div class="row"><label><span>Search name, Employee ID or CAS number</span><input id="q" type="search"></label><label><span>Status</span><select id="f"><option value="">All</option><option>Submitted</option><option>Submitted, incomplete</option><option>Being edited</option><option>In progress</option><option>Not started</option></select></label></div>
 <div id="link" hidden><label><span id="lt"></span><input id="lk" readonly></label></div>
 <div id="list"></div></div>
@@ -36,7 +36,7 @@ table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid
 <script src="config.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let key='',items=[],busy=false;try{key=sessionStorage.getItem('casKey')||''}catch{}
+let key='',items=[],busy=false,fresh=false;try{key=localStorage.getItem('casKey')||sessionStorage.getItem('casKey')||''}catch{}
 const say=(t,e)=>{$('msg').textContent=t||'';$('msg').className=e?'err':''};
 async function api(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{let r;try{r=await(await fetch(CAS_API,{method:'POST',body:JSON.stringify({...b,key}),signal:c.signal})).json()}catch{throw Error('Could not reach the server. Check your internet connection.')}
 if(!r.ok)throw Object.assign(Error(r.error),{code:r.code});return r}finally{clearTimeout(t)}}
@@ -44,15 +44,15 @@ const M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),when=v=>{co
 const url=x=>new URL('index.html#k='+x.link,location.href.split('#')[0]).href;
 const CL={Submitted:'s','Submitted, incomplete':'i','Being edited':'e','In progress':'e'};
 function show(){const n=(...s)=>items.filter(x=>s.includes(x.status)).length;
-$('nums').innerHTML=[['Total users',items.length],['Submitted',n('Submitted')],['Submitted, incomplete',n('Submitted, incomplete')],['In progress or being edited',n('In progress','Being edited')],['Not started',n('Not started')]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('');
+$('nums').innerHTML=[['Total applications',items.length],['Submitted',n('Submitted')],['Submitted, incomplete',n('Submitted, incomplete')],['In progress or being edited',n('In progress','Being edited')],['Not started',n('Not started')]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('');
 const q=$('q').value.trim().toLowerCase(),f=$('f').value,L=items.filter(x=>(!f||x.status==f)&&(!q||[x.name,x.appName,x.empId,x.casNo].join(' ').toLowerCase().includes(q))),H=['S.No.','Name','Employee ID','CAS Number','Status','Publications','Score sum','Last updated','Actions'];
-$('list').innerHTML=!L.length?`<p>${items.length?'No application matches this search.':'No users yet. Add the first one above.'}</p>`:`<table><thead><tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>`+L.map((x,i)=>'<tr>'+[i+1,`<div><b>${esc(x.name)}</b>${x.appName&&x.appName.trim()!=x.name?`<div class="sub">Entered as ${esc(x.appName)}</div>`:''}</div>`,esc(x.empId)||'-',`<div><span style="white-space:nowrap">${esc(x.casNo)||'-'}</span>${x.casNo&&items.some(y=>y!=x&&y.casNo==x.casNo)?'<div class="st i">Used by more than one user</div>':''}</div>`,`<div><span class="st ${CL[x.status]||'n'}">${esc(x.status)}</span>${x.submitted?`<div class="sub">Submitted ${esc(when(x.submitted))}</div>`:''}</div>`,`${esc(x.pubs)} of 10`,esc(x.score),`<div>${esc(when(x.updated))}${x.by?`<div class="sub">by ${esc(x.by)}</div>`:''}</div>`,
+$('list').innerHTML=!L.length?`<p>${items.length?'No application matches this search.':'No applications yet. They appear here when users start the form.'}</p>`:`<table><thead><tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>`+L.map((x,i)=>'<tr>'+[i+1,`<div><b>${esc(x.name)}</b>${x.appName&&x.appName.trim()!=x.name?`<div class="sub">Entered as ${esc(x.appName)}</div>`:''}</div>`,esc(x.empId)||'-',`<div><span style="white-space:nowrap">${esc(x.casNo)||'-'}</span>${x.casNo&&items.some(y=>y!=x&&y.casNo==x.casNo)?'<div class="st i">Used in more than one application</div>':''}</div>`,`<div><span class="st ${CL[x.status]||'n'}">${esc(x.status)}</span>${x.submitted?`<div class="sub">Submitted ${esc(when(x.submitted))}</div>`:''}</div>`,`${esc(x.pubs)} of 10`,esc(x.score),`<div>${esc(when(x.updated))}${x.by?`<div class="sub">by ${esc(x.by)}</div>`:''}</div>`,
 `<div class="row"><a class="btn" href="index.html#admin=${esc(x.id)}">View / Edit</a><button type="button" data-copy="${esc(x.id)}">Copy link</button><button type="button" class="del" data-del="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">Delete</button></div>`].map((c,j)=>`<td data-l="${H[j]}">${c}</td>`).join('')+'</tr>').join('')+'</tbody></table>'}
-function out(t){key='';try{sessionStorage.removeItem('casKey')}catch{}items=[];$('dash').hidden=true;$('list').textContent='';$('link').hidden=true;$('login').hidden=false;$('key').value='';say(t,1)}
-async function get(quiet){if(busy||!key)return;busy=true;if(!quiet)say('Loading…');try{const r=await api({action:'list'});if(!key)return;items=r.items;try{sessionStorage.setItem('casKey',key)}catch{}$('login').hidden=true;$('dash').hidden=false;if(!quiet||!document.querySelector('[data-sure]'))show();if(!quiet)say('')}
+function out(t){key='';try{sessionStorage.removeItem('casKey');localStorage.removeItem('casKey')}catch{}items=[];$('dash').hidden=true;$('list').textContent='';$('link').hidden=true;$('login').hidden=false;$('key').value='';say(t,1)}
+async function get(quiet){if(busy||!key)return;busy=true;if(!quiet)say('Loading…');try{const r=await api({action:'list'});if(!key)return;items=r.items;if(fresh){fresh=false;try{($('stay').checked?localStorage:sessionStorage).setItem('casKey',key)}catch{}}$('login').hidden=true;$('dash').hidden=false;if(!quiet||!document.querySelector('[data-sure]'))show();if(!quiet)say('')}
 catch(e){if(e.code=='key')out(e.message);else{say(e.message,1);if($('dash').hidden)$('login').hidden=false}}finally{busy=false}}
 async function act(b,ok){say('Saving…');try{await api(b);await get(true);show();say(ok);return true}catch(e){e.code=='key'?out(e.message):say(e.message,1)}}
-$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();get()};
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();fresh=true;get()};
 $('add').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('add').querySelector('button'),n=$('nm').value.trim();b.disabled=true;if(await act({action:'create',name:n,empId:$('eid').value.trim()},n+' added. Use Copy link to send them their form.')){$('add').reset();$('nm').focus()}b.disabled=false};
 $('re').onclick=()=>get();$('out').onclick=()=>out('');$('q').oninput=$('f').onchange=show;
 $('list').onclick=async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-del]');

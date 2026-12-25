@@ -33,7 +33,7 @@ button{font:600 14px system-ui,Arial,sans-serif;min-height:38px;border-radius:4p
 @media(min-width:641px) and (max-width:940px){#actT{table-layout:fixed}#actT th,#actT td{padding:5px;overflow-wrap:anywhere}#actT th{font-size:12.5px;line-height:1.25}#actT .green{padding:5px 0;font-size:13px}#actT th:nth-child(1){width:21%!important}#actT th:nth-child(2){width:12%!important}#actT th:nth-child(3){width:22%!important}#actT th:nth-child(4){width:10%!important}#actT th:nth-child(5){width:13%!important}#actT th:nth-child(6){width:13%!important}#actT th:nth-child(7){width:9%!important}}
 @media(max-width:640px){#done{padding-left:0}.plain td,.plain td:last-child{display:block;width:100%!important}.plain td+td{border-top:0}#doneT td:first-child{text-align:left}.wide{min-width:0}#pubT,#actT,#doneT{display:block}#pubT thead,#actT thead,#doneT thead{display:none}#pubT tbody,#actT tbody,#doneT tbody{display:block}#pubT tr,#actT tr,#doneT tr{display:block;border:1px solid var(--line);margin-bottom:12px}#pubT td,#actT td,#doneT td{display:block;border:0;padding:6px 10px}#pubT td::before,#doneT td:not(:last-child)::before,#actT td:not(:first-child):not(:last-child)::before{content:attr(data-l);display:block;font-size:13px;color:#495057}#pubT td:last-child::before{content:none}#actT td:first-child{font-weight:600}#asarT{min-width:640px}input:not([type=checkbox]),select{font-size:16px;min-height:44px}button{min-height:44px}}
 [hidden]{display:none!important}
-#who{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}#who a{color:var(--teal);font-weight:600}
+#who{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}#who button{min-height:36px}#mine .acts{border:1px solid var(--soft);padding:10px;align-items:center}#mine .acts b{flex:1 1 200px}#who a{color:var(--teal);font-weight:600}
 #view h2{display:flex;justify-content:space-between;align-items:center;gap:12px}#view h2 button,.acts button{background:#fff;border-color:var(--teal);color:var(--teal);flex:none}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.acts .go{background:var(--teal);color:#fff}.okb{background:#e8f4ec;border:1px solid #1e7e34;border-radius:4px;padding:10px 14px}.okb.part{background:#fff6e0;border-color:#9a6700}
 #view td{overflow-wrap:anywhere}#view .v td:first-child{width:60%}.un{font-size:13px;color:#495057}#view .g th:not(:first-child){width:12.5%}#view .g td:not(:first-child){overflow-wrap:normal}#view .d td:first-child{min-width:44px}#view .d th{background:#452557;border-color:#000;vertical-align:middle}#view .d td{border-color:#000}#view .d tbody tr:nth-child(odd){background:#f2f4f4}
@@ -41,7 +41,8 @@ button{font:600 14px system-ui,Arial,sans-serif;min-height:38px;border-radius:4p
 </style></head><body>
 <div class="top">CAS Part-II working copy. Not the official CAS website.</div>
 <div id="who" hidden></div>
-<main><div id="view" hidden></div><div id="form"><fieldset id="all" disabled style="border:0;margin:0;padding:0">
+<main><form id="begin" hidden novalidate><h1>Part-II: CAS Details</h1><div id="mine"></div>
+<h2 id="bh">Start your application</h2><table class="plain"><tr><td><b>Name:*</b></td><td><input id="bn" type="text" aria-label="Name" maxlength="100" autocomplete="name"></td></tr><tr><td><b>CAS Number:*</b></td><td><input id="bc" type="text" aria-label="CAS Number" placeholder="CAS26122120570356" maxlength="30" autocomplete="off"></td></tr></table><button class="blue" id="bg">Start</button></form><div id="view" hidden></div><div id="form" hidden><fieldset id="all" disabled style="border:0;margin:0;padding:0">
 <h1>Part-II: CAS Details</h1>
 <table class="plain"><tr><td><b>Name:*</b></td><td id="f0"></td></tr><tr><td><b>CAS Number:*</b></td><td id="f00"></td></tr></table>
 <h2>Select Form Type:</h2>
@@ -62,7 +63,7 @@ button{font:600 14px system-ui,Arial,sans-serif;min-height:38px;border-radius:4p
 
 <p style="margin-top:22px"><label><input type="checkbox" id="decl" data-k="decl" style="width:18px;height:18px;vertical-align:-3px"> <b>I here by declare that all the above details are correct.</b></label></p>
 </fieldset>
-<p class="red">Note: This sends your details to the person who gave you this link, not to the CAS website.</p>
+<p class="red">Note: This sends your details to the administrator of this form, not to the CAS website.</p>
 <div id="errs" role="alert"></div>
 <button class="blue" id="save" type="button" disabled>Submit</button></div></main>
 
@@ -132,7 +133,7 @@ g. At least one single or joint publication in peer reviewed or UGC list of Jour
 '3. Overall Grading : Good: Good in teaching and satisfactory or good in activity at Sl.No.2.Or Satisfactory: Satisfactory in teaching and good or satisfactory in activity at Sl.No.2'];
 const TOTAL=ACT.length-1;
 let S={pubs:[]},dirty={},ready=false,busy=null,timer=0,basePubs=[],admin=false,auth=null;
-async function api(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(CAS_API,{method:'POST',body:JSON.stringify(b),signal:c.signal});const j=await r.json();if(!j.ok)throw Object.assign(Error(j.error),{known:1});return j}finally{clearTimeout(t)}}
+async function api(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(CAS_API,{method:'POST',body:JSON.stringify(b),signal:c.signal});const j=await r.json();if(!j.ok)throw Object.assign(Error(j.error),{known:1,code:j.code});return j}finally{clearTimeout(t)}}
 const inp=(k,l,o={})=>`<input id="${k}" data-k="${k}" aria-label="${esc(l)}" type="${o.t||'text'}" ${o.a||''} value="${esc(S[k])}">`;
 const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),iso=(y,m,d)=>`${String(y).padStart(4,'0')}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const show=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]} ${MON[m[2]-1]} ${m[1]}`:''};
@@ -182,15 +183,24 @@ const d=dirty;dirty={};say('Saving…');
 busy=(async()=>{try{const r=await api({action:'save',...auth,patch:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,k=='pubs'?v:String(v??'')])),basePubs});
 if(d.pubs&&!dirty.pubs){const x=String(r.pubs)!=String(S.pubs);S.pubs=[...r.pubs];basePubs=[...r.pubs];if(x&&!has('new')){pubs();counts()}}
 if(!Object.keys(dirty).length)say('Saved at '+now())}catch(e){dirty={...d,...dirty};say('Not saved. '+(e.known?e.message:'Check your internet connection.')+' Your entries are still on this page.',1)}})();await busy;busy=null}
+const mine=()=>{try{const a=JSON.parse(localStorage.getItem('casMine')||'[]');return Array.isArray(a)?a.filter(x=>/^[a-z0-9]{40}$/.test(x?.link)):[]}catch{return[]}};
+const keep=a=>{try{localStorage.setItem('casMine',JSON.stringify(a.slice(0,10)))}catch{}};
+function begin(){$('begin').hidden=false;const a=mine();$('mine').innerHTML=a.length?'<h2>Continue a saved application</h2>'+a.map((x,i)=>`<div class="acts"><b>${esc(x.name)}</b><button type="button" class="go" data-cont="${i}">Continue</button><button type="button" data-forget="${i}" aria-label="Remove ${esc(x.name)} from this device">Remove from this device</button></div>`).join(''):'';$('bh').textContent=a.length?'Start a new application':'Start your application';say(a.length?'Continue your application or start a new one':'Enter your name and CAS number to start')}
+$('mine').onclick=e=>{const c=e.target.closest('[data-cont]'),f=e.target.closest('[data-forget]'),a=mine();if(c)location.hash='k='+a[c.dataset.cont].link;
+if(f){if(!f.dataset.sure){f.dataset.sure=1;f.textContent='Sure?';say('Your saved entries stay with the administrator. You will need your link to open them here again.');return}a.splice(+f.dataset.forget,1);keep(a);begin()}};
+$('begin').onsubmit=async e=>{e.preventDefault();clean('bn');clean('bc');const n=$('bn').value.trim(),c=$('bc').value.replace(/\s+/g,'').toUpperCase();$('bc').value=c;let bad='';
+if(!/^CAS\d+$/.test(c)){mark('bc',c?BADC:REQ);bad='bc'}if(!n){mark('bn');bad='bn'}if(bad)return go(bad);
+const b=$('bg');b.disabled=true;b.textContent='Starting…';say('Starting…');try{const r=await api({action:'start',name:n,casNo:c});keep([{link:r.link,name:n+' ('+c+')'},...mine()]);location.hash='k='+r.link}
+catch(x){b.disabled=false;b.textContent='Start';if(x.code=='exists'||x.code=='cas')mark('bc',x.message);say(x.code=='key'?'The administrator needs to deploy the new Code.gs version.':x.known?x.message:'Could not start. Check your internet connection and try again.',1)}};
 const stop=t=>{$('form').hidden=true;$('view').hidden=true;say(t,1)};
 async function load(){const h=location.hash;const m=/^#(k|admin)=([a-z0-9]+)$/.exec(h);
 if(typeof CAS_API=='undefined'||!CAS_API)return stop('Setup is not finished: add the web app URL to config.js.');
-if(!m)return stop('Open the personal link that was sent to you.');
-admin=m[1]=='admin';if(admin){let key='';try{key=sessionStorage.getItem('casKey')||''}catch{}if(!key){location.replace('admin.html');return}auth={key,id:m[2]}}else auth={link:m[2]};
-$('save').disabled=true;say('Loading your saved entries…');
+if(!m)return begin();
+admin=m[1]=='admin';if(admin){let key='';try{key=localStorage.getItem('casKey')||sessionStorage.getItem('casKey')||''}catch{}if(!key){location.replace('admin.html');return}auth={key,id:m[2]}}else auth={link:m[2]};
+$('save').disabled=true;$('form').hidden=false;say('Loading your saved entries…');
 try{const r=await api({action:'load',...auth});S={...r.data,pubs:[...(r.data.pubs||[])]};basePubs=[...S.pubs];if(S.appname===undefined&&!S.submitted){S.appname=r.name;pre=true}
-const w=$('who'),a=document.createElement('span');a.textContent='Application of: '+r.name+(r.empId?' ('+r.empId+')':'');w.replaceChildren(a);if(admin){const l=document.createElement('a');l.href='admin.html';l.textContent='Back to dashboard';w.append(l)}w.hidden=false;
-ready=true;render();$('all').disabled=false;$('save').disabled=false;$('save').textContent='Submit and preview';if(S.submitted)view();
+const w=$('who'),a=document.createElement('span');a.textContent='Application of: '+r.name+(r.empId?' ('+r.empId+')':'');w.replaceChildren(a);if(admin){const l=document.createElement('a');l.href='admin.html';l.textContent='Back to dashboard';w.append(l)}else{const l=document.createElement('button');l.type='button';l.className='ln';l.textContent='Copy my link';l.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);say('Your link is copied. Keep it private; it opens this application on any device.')}catch{say('Copy the address from the top of your browser. It opens this application on any device.')}};w.append(l);const a=mine();if(!a.some(x=>x.link==m[2]))keep([{link:m[2],name:r.name+(r.data.casno?' ('+r.data.casno+')':'')},...a])}w.hidden=false;
+$('form').hidden=false;ready=true;render();$('all').disabled=false;$('save').disabled=false;$('save').textContent='Submit and preview';if(S.submitted)view();
 say(S.updated||Object.keys(r.data).length?'Saved entries are loaded':'Ready to fill. Entries save as you type.')}
 catch(e){if(e.known)return stop(e.message);say('Saved entries could not be loaded. Check your internet connection.',1);$('save').textContent='Try again';$('save').disabled=false}}
 addEventListener('beforeunload',e=>{if(Object.keys(dirty).length||busy)e.preventDefault()});addEventListener('hashchange',()=>location.reload());
